@@ -5,6 +5,7 @@ from ricart_agrawala import RicartAgrawalaProcess
 from token_ring import TokenRingProcess
 from utils import logger
 from message import Message, MessageType
+import visualizer
 
 def run_scenario_1_concurrent(simulator):
     """Scenario 1: Normal concurrent access - all 3 processes request almost at the same time."""
@@ -80,6 +81,9 @@ def run_simulation(algo_choice: int, scenario_choice: int):
     print(f"Messages Radio Échangés : {simulator.stats.total_messages}")
     print(f"Temps d'attente Moyen   : {simulator.stats.get_average_wait():.4f} secondes")
     print(f"Temps d'attente Maximal : {simulator.stats.get_max_wait():.4f} secondes\n")
+    
+    print("Génération de l'animation visuelle en cours...")
+    visualizer.visualize(simulator, f"Exclusion Mutuelle : {algo_name}")
 
 if __name__ == "__main__":
     print("\n" + "="*70)

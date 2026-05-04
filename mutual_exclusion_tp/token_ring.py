@@ -15,7 +15,10 @@ class TokenRingProcess(threading.Thread):
         
         self.running = True
         self.has_token = has_token
+        if has_token:
+            self.simulator.record_token(self.process_id, True)
         self.wants_cs = False
+        self.simulator.record_state(self.process_id, "RELEASED")
         self.next_process = (self.process_id % self.total_processes) + 1
         
         self.lock = threading.Lock()
@@ -33,6 +36,7 @@ class TokenRingProcess(threading.Thread):
             if msg.msg_type == MessageType.TOKEN:
                 with self.lock:
                     self.has_token = True
+                    self.simulator.record_token(self.process_id, True)
                     if self.wants_cs:
                         # Allow request_access to proceed
                         self.cs_event.set()
@@ -42,6 +46,7 @@ class TokenRingProcess(threading.Thread):
                         self.pass_token_unsafe()
 
     def pass_token_unsafe(self):
+        self.simulator.record_token(self.process_id, False)
         token_msg = Message(MessageType.TOKEN, self.process_id, self.next_process, 0)
         self.simulator.send_message(self.process_id, self.next_process, token_msg)
 
@@ -56,6 +61,7 @@ class TokenRingProcess(threading.Thread):
         
         with self.lock:
             self.wants_cs = True
+            self.simulator.record_state(self.process_id, "WANTED")
             self.cs_event.clear()
             if self.has_token:
                 self.cs_event.set()
@@ -65,8 +71,10 @@ class TokenRingProcess(threading.Thread):
         wait_time = time.time() - start_time
         self.simulator.stats.add_waiting_time(wait_time)
         
+        self.simulator.record_state(self.process_id, "HELD")
         # Enter CS
         self.simulator.simulate_critical_section(self.process_id)
+        self.simulator.record_state(self.process_id, "RELEASED")
         
         with self.lock:
             self.wants_cs = False

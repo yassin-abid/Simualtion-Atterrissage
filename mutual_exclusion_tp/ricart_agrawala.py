@@ -18,6 +18,7 @@ class RicartAgrawalaProcess(threading.Thread):
         
         # RA state
         self.state = 'RELEASED' # 'RELEASED', 'WANTED', 'HELD'
+        self.simulator.record_state(self.process_id, self.state)
         self.my_request_ts = 0
         self.deferred_replies = []
         self.ok_count = 0
@@ -48,6 +49,7 @@ class RicartAgrawalaProcess(threading.Thread):
         
         with self.lock:
             self.state = 'WANTED'
+            self.simulator.record_state(self.process_id, self.state)
             self.clock += 1
             self.my_request_ts = self.clock
             self.ok_count = 0
@@ -67,12 +69,14 @@ class RicartAgrawalaProcess(threading.Thread):
         
         with self.lock:
             self.state = 'HELD'
+            self.simulator.record_state(self.process_id, self.state)
             
         # Enter CS
         self.simulator.simulate_critical_section(self.process_id)
         
         with self.lock:
             self.state = 'RELEASED'
+            self.simulator.record_state(self.process_id, self.state)
             # Send deferred OKs
             for dest_id in self.deferred_replies:
                 ok_msg = Message(MessageType.OK, self.process_id, dest_id, self.clock)

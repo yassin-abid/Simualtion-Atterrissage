@@ -10,6 +10,24 @@ class Simulator:
         self.processes = {}
         self.stats = Statistics()
         self.lock = threading.Lock()
+        self.viz_events = queue.Queue()
+        self.start_time = time.time()
+
+    def record_state(self, process_id: int, state: str):
+        self.viz_events.put({
+            "t": time.time() - self.start_time,
+            "kind": "state",
+            "pid": process_id,
+            "state": state
+        })
+
+    def record_token(self, process_id: int, has_token: bool):
+        self.viz_events.put({
+            "t": time.time() - self.start_time,
+            "kind": "token",
+            "pid": process_id,
+            "has_token": has_token
+        })
 
     def register_process(self, process):
         self.processes[process.process_id] = process
@@ -31,6 +49,14 @@ class Simulator:
             self.stats.total_messages += 1
         str_type = msg.msg_type.value
         logger.debug(f"[P{sender_id}] [SEND] {str_type} to P{receiver_id} (ts={msg.timestamp})", extra={'process_id': sender_id})
+        
+        self.viz_events.put({
+            "t": time.time() - self.start_time,
+            "kind": "msg",
+            "sender": sender_id,
+            "receiver": receiver_id,
+            "type": str_type,
+        })
         self.queues[receiver_id].put(msg)
 
     def broadcast(self, sender_id: int, msg):

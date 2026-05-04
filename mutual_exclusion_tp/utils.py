@@ -27,10 +27,10 @@ class ColoredFormatter(logging.Formatter):
 
 def setup_logger():
     logger = logging.getLogger('MutualExclusion')
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(logging.INFO)
     if not logger.handlers:
         ch = logging.StreamHandler()
-        ch.setLevel(logging.DEBUG)
+        ch.setLevel(logging.INFO)
         formatter = ColoredFormatter('%(asctime)s - %(message)s', datefmt='%H:%M:%S')
         ch.setFormatter(formatter)
         logger.addHandler(ch)
